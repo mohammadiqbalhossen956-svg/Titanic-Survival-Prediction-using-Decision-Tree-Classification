@@ -1,0 +1,48 @@
+import pandas as pd
+import seaborn as sns
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import accuracy_score, f1_score, confusion_matrix
+import matplotlib.pyplot as plt
+
+# 1. Loading the Dataset (Using Seaborn's built-in Titanic data)
+df = sns.load_dataset('titanic')
+
+# 2. Data Preprocessing
+# Selecting features and dropping rows with missing values
+cols = ['survived', 'pclass', 'sex', 'age', 'sibsp', 'parch', 'fare']
+df = df[cols].dropna()
+
+# Converting 'sex' to numerical values (0 for female, 1 for male)
+df['sex'] = df['sex'].map({'female': 0, 'male': 1})
+
+X = df.drop('survived', axis=1) # Features
+y = df['survived']              # Target
+
+# 3. Splitting data into Train and Test sets (80% Train, 20% Test)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# 4. Creating and Training the Decision Tree Model
+model = DecisionTreeClassifier(max_depth=5, random_state=42)
+model.fit(X_train, y_train)
+
+# 5. Making Predictions
+y_pred = model.predict(X_test)
+
+# 6. Evaluation Metrics
+acc = accuracy_score(y_test, y_pred)
+f1 = f1_score(y_test, y_pred)
+
+print(f"--- Model Performance Report ---")
+print(f"Accuracy Score: {acc:.4f}")
+print(f"F1 Score: {f1:.4f}")
+
+# 7. Visualization of Results (Confusion Matrix)
+cm = confusion_matrix(y_test, y_pred)
+plt.figure(figsize=(6, 4))
+sns.heatmap(cm, annot=True, fmt='d', cmap='Blues')
+plt.title('Confusion Matrix: Titanic Survival Prediction')
+plt.xlabel('Predicted')
+plt.ylabel('Actual')
+plt.savefig('titanic_classification.png')
+plt.show()
